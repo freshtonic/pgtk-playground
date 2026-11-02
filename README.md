@@ -26,12 +26,8 @@ and the statements after it are checked against the new catalog.
 
 ## How it works
 
-- `wasm/` is a Rust crate that uses pgtk-sql, pgtk-catalog and pgtk-analyze, with the
-  PostgreSQL 18 grammar. `wasm-pack` builds it for the page.
-- Until the next releases of pgtk and recursa, `wasm/Cargo.toml` patches the pgtk crates and the
-  recursa crates to commits on GitHub. The pgtk commit has the pretty-print layout of pgtk-sql,
-  which needs the layout settings of the recursa commit. The pgtk commit also has the Loader that
-  reads no clock, because the browser target has none.
+- `wasm/` is a Rust crate that uses the published pgtk-sql, pgtk-catalog and pgtk-analyze
+  crates, with the PostgreSQL 18 grammar. `wasm-pack` builds it for the page.
 - pgtk-catalog's `Loader` loads the catalog from PGlite, at start-up and after DDL: the page runs
   each of the Loader's queries in PGlite and gives the rows to the Loader.
 - pgtk-sql gives a syntax error its location but not PostgreSQL's message. For that message, the

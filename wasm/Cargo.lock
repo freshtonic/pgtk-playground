@@ -268,8 +268,9 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "pgtk-analyze"
-version = "0.1.0"
-source = "git+https://github.com/freshtonic/pgtk?rev=b063917c750c0307ae2e8d5b839f37037cfd9752#b063917c750c0307ae2e8d5b839f37037cfd9752"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ff4b941986941461af6c10c118065d9b5f11f389f18e6fb431e07517f31d0255"
 dependencies = [
  "pgtk-catalog",
  "pgtk-sql",
@@ -279,8 +280,9 @@ dependencies = [
 
 [[package]]
 name = "pgtk-catalog"
-version = "0.1.0"
-source = "git+https://github.com/freshtonic/pgtk?rev=b063917c750c0307ae2e8d5b839f37037cfd9752#b063917c750c0307ae2e8d5b839f37037cfd9752"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "70523f79180d97389a3d83c4a7343776ca7c346b1f2bb32b752b061bcc520bd7"
 dependencies = [
  "thiserror",
 ]
@@ -301,8 +303,9 @@ dependencies = [
 
 [[package]]
 name = "pgtk-sql"
-version = "0.1.0"
-source = "git+https://github.com/freshtonic/pgtk?rev=b063917c750c0307ae2e8d5b839f37037cfd9752#b063917c750c0307ae2e8d5b839f37037cfd9752"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7416cff40795770c124d859dfc9435d9cc3ebdce0baa846fa940858470517d33"
 dependencies = [
  "arbitrary",
  "clap",
@@ -414,8 +417,9 @@ checksum = "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
 
 [[package]]
 name = "recursa"
-version = "0.1.6"
-source = "git+https://github.com/freshtonic/recursa?rev=42a1152704d1a031d98011d201d4a2cbe5e6980a#42a1152704d1a031d98011d201d4a2cbe5e6980a"
+version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b1e5973d0977d20c95e44c8f215dbfefa80fb2dd700360ca71098f42ad8bf9ec"
 dependencies = [
  "recursa-core",
  "recursa-macros",
@@ -423,8 +427,9 @@ dependencies = [
 
 [[package]]
 name = "recursa-codegen"
-version = "0.1.6"
-source = "git+https://github.com/freshtonic/recursa?rev=42a1152704d1a031d98011d201d4a2cbe5e6980a#42a1152704d1a031d98011d201d4a2cbe5e6980a"
+version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f9cfdf3b5042a54162ee1180b317c874644c89df2f3a68e3aa408e91d368b821"
 dependencies = [
  "phf_codegen",
  "prettyplease",
@@ -439,8 +444,9 @@ dependencies = [
 
 [[package]]
 name = "recursa-core"
-version = "0.1.6"
-source = "git+https://github.com/freshtonic/recursa?rev=42a1152704d1a031d98011d201d4a2cbe5e6980a#42a1152704d1a031d98011d201d4a2cbe5e6980a"
+version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9a7883143f661134d5c9924f9d910cd139beab7c83fdc4b3b4af52d427b8caaa"
 dependencies = [
  "arbitrary",
  "bumpalo",
@@ -452,16 +458,18 @@ dependencies = [
 
 [[package]]
 name = "recursa-diagrams"
-version = "0.1.6"
-source = "git+https://github.com/freshtonic/recursa?rev=42a1152704d1a031d98011d201d4a2cbe5e6980a#42a1152704d1a031d98011d201d4a2cbe5e6980a"
+version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8e1068a9c18a8cca44b0aae358bbd5b0e5d2eab56e1a4363cd419bb8945407e9"
 dependencies = [
  "railroad",
 ]
 
 [[package]]
 name = "recursa-macros"
-version = "0.1.6"
-source = "git+https://github.com/freshtonic/recursa?rev=42a1152704d1a031d98011d201d4a2cbe5e6980a#42a1152704d1a031d98011d201d4a2cbe5e6980a"
+version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f2e9daaf37e88fe87455b66ae15e2181e0530ad38d8da0384131278d2e39082e"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
