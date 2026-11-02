@@ -1,6 +1,7 @@
 import { PGlite, type Results } from "@electric-sql/pglite";
 import { EditorView, basicSetup } from "codemirror";
-import { keymap } from "@codemirror/view";
+import { Decoration, keymap, type DecorationSet } from "@codemirror/view";
+import { StateEffect, StateField, type Text } from "@codemirror/state";
 import { sql, PostgreSQL } from "@codemirror/lang-sql";
 import { linter, setDiagnostics, type Diagnostic } from "@codemirror/lint";
 import { autocompletion } from "@codemirror/autocomplete";
@@ -81,6 +82,26 @@ $<HTMLPreElement>("schema").textContent = schemaSql;
 
 // ----- the editor -----
 
+/** Marks the text of the AST node under the mouse, or clears the mark (`null`). */
+const markAstNode = StateEffect.define<{ from: number; to: number } | null>();
+
+const astNodeMark = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(marks, tr) {
+    for (const e of tr.effects) {
+      if (e.is(markAstNode)) {
+        marks =
+          e.value === null || e.value.to <= e.value.from
+            ? Decoration.none
+            : Decoration.set(Decoration.mark({ class: "cm-ast-node" }).range(e.value.from, e.value.to));
+      }
+    }
+    // An edit makes the AST old, so its mark goes.
+    return tr.docChanged ? Decoration.none : marks;
+  },
+  provide: (f) => EditorView.decorations.from(f),
+});
+
 const editor = new EditorView({
   parent: $("editor"),
   doc: DEFAULT_SQL,
@@ -94,6 +115,7 @@ const editor = new EditorView({
     autocompletion({ activateOnTyping: false }),
     // The diagnostics come from Execute, not from a lint source.
     linter(null),
+    astNodeMark,
     keymap.of([{ key: "Mod-Enter", run: () => (void busy("Running…", execute), true) }]),
     EditorView.updateListener.of((update) => {
       // Clear the squiggles on an edit.
@@ -482,12 +504,14 @@ function renderResult(item: Item, result: Results<unknown[]>) {
 // ----- the AST panel -----
 
 type Primitive = { kind: "string" | "bool" | "number" | "other"; value: string | boolean };
-type AstNode =
+/** `span` is the `[from, to]` of the node in the editor text, when pgtk-sql knows it. */
+type AstNode = { span?: [number, number] } & (
   | { kind: "struct"; name: string; fields: { name: string; type: AstNode }[] }
   | { kind: "enum"; variant: { name: string; type: AstNode | null } }
   | { kind: "option"; value: AstNode | null }
   | { kind: "list"; items: AstNode[] }
-  | { kind: "primitive"; value: Primitive };
+  | { kind: "primitive"; value: Primitive }
+);
 
 const astPane = $<HTMLElement>("ast-pane");
 const astEl = $<HTMLDivElement>("ast");
@@ -564,25 +588,49 @@ function describe(node: AstNode): { label: (Node | string)[]; children: [string,
   }
 }
 
+/**
+ * The span of a row. One row can show a chain of nodes (`A › B`, or the value of a `Some`): the
+ * span is the span of the first node in the chain that has one.
+ */
+function rowSpan(node: AstNode | null): [number, number] | undefined {
+  if (node === null) return undefined;
+  if (node.span) return node.span;
+  if (node.kind === "enum") return rowSpan(node.variant.type);
+  if (node.kind === "option") return rowSpan(node.value);
+  return undefined;
+}
+
 function renderAst(name: string | undefined, node: AstNode, depth: number): HTMLElement {
   const { label, children } = describe(node);
   const head = name === undefined ? label : [span("field", `${name}: `), ...label];
+  let row: HTMLElement;
+  let el: HTMLElement;
   if (children.length === 0) {
-    const div = document.createElement("div");
-    div.className = "leaf";
-    div.append(...head);
-    return div;
+    row = el = document.createElement("div");
+    row.className = "leaf";
+    row.append(...head);
+  } else {
+    const details = document.createElement("details");
+    details.open = depth < 4;
+    row = document.createElement("summary");
+    row.append(...head);
+    details.append(row, ...children.map(([n, c]) => renderAst(n, c, depth + 1)));
+    el = details;
   }
-  const details = document.createElement("details");
-  details.open = depth < 4;
-  const summary = document.createElement("summary");
-  summary.append(...head);
-  details.append(summary, ...children.map(([n, c]) => renderAst(n, c, depth + 1)));
-  return details;
+  const at = rowSpan(node);
+  if (at) {
+    row.dataset.from = String(at[0]);
+    row.dataset.to = String(at[1]);
+  }
+  return el;
 }
+
+/** The editor text that the AST panel shows. Its spans are wrong for another text. */
+let astDoc: Text | undefined;
 
 function updateAst() {
   if (astPane.hidden) return;
+  astDoc = editor.state.doc;
   const trees: AstNode[] = JSON.parse(astJson(editor.state.doc.toString()));
   astEl.replaceChildren(
     ...(trees.length === 0
@@ -606,6 +654,28 @@ astEl.addEventListener("click", (e) => {
     else tab?.close();
   });
 });
+
+// The mouse on a row marks the text of its node in the editor.
+let markedRow: HTMLElement | null = null;
+function markRow(row: HTMLElement | null) {
+  if (row === markedRow) return;
+  markedRow?.classList.remove("marked");
+  markedRow = row;
+  if (row === null || editor.state.doc !== astDoc) {
+    editor.dispatch({ effects: markAstNode.of(null) });
+    return;
+  }
+  row.classList.add("marked");
+  const from = Number(row.dataset.from);
+  const to = Number(row.dataset.to);
+  editor.dispatch({
+    effects: [markAstNode.of({ from, to }), EditorView.scrollIntoView(from, { y: "nearest" })],
+  });
+}
+astEl.addEventListener("mouseover", (e) =>
+  markRow((e.target as HTMLElement).closest<HTMLElement>("[data-from]")),
+);
+astEl.addEventListener("mouseleave", () => markRow(null));
 
 // While ⌘ (Ctrl) is held, the type names look like links.
 const showLinks = (e: KeyboardEvent | MouseEvent) =>

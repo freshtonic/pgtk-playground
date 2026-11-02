@@ -13,6 +13,7 @@
   --active-line: #f2f6fb;
   --selection: #cfe0f5;
   --squiggle-bg: rgba(198, 40, 40, 0.1);
+  --ast-mark: rgba(255, 196, 0, 0.35);
   --tok-keyword: #7a1fa2;
   --tok-string: #1f6f2b;
   --tok-number: #0b5cad;
@@ -39,6 +40,7 @@
     --active-line: #26262b;
     --selection: #2f4a6b;
     --squiggle-bg: rgba(239, 107, 107, 0.15);
+    --ast-mark: rgba(255, 196, 0, 0.28);
     --tok-keyword: #d7a1ff;
     --tok-string: #9fdc8f;
     --tok-number: #8cc4ff;
@@ -96,12 +98,14 @@ button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent);
 #ast .field { color: var(--muted); }
 #ast .type { color: var(--accent); }
 #ast .value { color: var(--warning); }
+#ast .marked { background: var(--ast-mark); border-radius: 3px; }
 #ast.doc-links [data-doc-type], #ast.doc-links [data-doc-variant] { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ----- the editor, from the theme tokens ----- */
 #editor .cm-editor { background: var(--code-bg); color: var(--fg); }
 #editor .cm-gutters { background: var(--gutter); color: var(--muted); border-right: 1px solid var(--line); }
 #editor .cm-activeLine { background: var(--active-line); }
+#editor .cm-ast-node { background: var(--ast-mark); border-radius: 2px; }
 #editor .cm-activeLineGutter { background: var(--active-line); }
 #editor .cm-content { caret-color: var(--fg); }
 #editor .cm-cursor { border-left-color: var(--fg); }
@@ -154,6 +158,7 @@ html.present {
   --active-line: #eef4fb;
   --selection: #c4dbf5;
   --squiggle-bg: rgba(176, 0, 32, 0.12);
+  --ast-mark: rgba(255, 190, 0, 0.45);
   --tok-keyword: #6a1495;
   --tok-string: #145a20;
   --tok-number: #0a4f96;

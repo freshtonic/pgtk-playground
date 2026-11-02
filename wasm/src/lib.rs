@@ -6,6 +6,7 @@
 
 use pgtk_analyze::{AnalyzeError, Analyzer, Session, Settings, TargetVersion};
 use pgtk_catalog::{Catalog, Loader, QueryId, Rows};
+use pgtk_sql::ast::Statement;
 use pgtk_sql::document::{RecoveredItem, parse_sql_recovering};
 use recursa::{Pretty, PrettyConfig};
 use serde::Serialize;
@@ -222,14 +223,29 @@ impl Playground {
     }
 }
 
-/// The AST of each statement that pgtk-sql accepts, as JSON: an array of [`ast::Node`].
+/// The AST of each statement that pgtk-sql accepts, as JSON: an array of [`ast::Node`]. Each node
+/// has its span in `sql`, so that the page can mark the text of a node.
 #[wasm_bindgen]
 pub fn ast(sql: &str) -> Result<String, JsError> {
     let document = parse_sql_recovering(sql).map_err(|e| JsError::new(&e.to_string()))?;
+    let utf16 = Utf16::new(sql);
     let trees: Vec<ast::Node> = document
-        .statements()
-        .into_iter()
-        .map(|statement| ast::Node::from_debug(&format!("{statement:#?}")))
+        .items()
+        .filter_map(|item| {
+            let RecoveredItem::Statement { span, parsed } = item else {
+                return None;
+            };
+            let statement = parsed.ast().statement.as_ref()?;
+            let mut tree = ast::Node::from_debug(&format!("{statement:#?}"));
+            // The explorer parses one statement, without its `;`, and gives spans in that text.
+            let range = span.range();
+            let text = sql[range.clone()].trim_end();
+            let text = text.strip_suffix(';').unwrap_or(text);
+            if let Ok(explorer) = Statement::explorer().parse(text) {
+                tree.attach_spans(explorer.root(), &|byte| utf16.at(range.start + byte));
+            }
+            Some(tree)
+        })
         .collect();
     serde_json::to_string(&trees).map_err(|e| JsError::new(&e.to_string()))
 }
@@ -340,7 +356,47 @@ impl<'a> Utf16<'a> {
 
 #[cfg(test)]
 mod tests {
-    use super::format;
+    use super::{ast, format};
+
+    #[test]
+    fn ast_gives_each_node_its_span_in_the_editor_text() {
+        // A comment, a multibyte character, and a statement that pgtk-sql rejects in front of the
+        // second statement: the spans are in UTF-16 code units of the whole text.
+        let sql = "select 'é😀' as x;\nselect from where;\n-- c\nselect b from t ;";
+        let trees: serde_json::Value = serde_json::from_str(&ast(sql).unwrap()).unwrap();
+        let utf16: Vec<u16> = sql.encode_utf16().collect();
+        let text = |span: &serde_json::Value| {
+            let at = |i: usize| span[i].as_u64().unwrap() as usize;
+            String::from_utf16(&utf16[at(0)..at(1)]).unwrap()
+        };
+        assert_eq!(trees.as_array().unwrap().len(), 2);
+        assert_eq!(text(&trees[0]["span"]), "select 'é😀' as x");
+        assert_eq!(text(&trees[1]["span"]), "select b from t");
+        let tokens = |tree: &serde_json::Value| {
+            let mut out = Vec::new();
+            let mut stack = vec![tree.clone()];
+            while let Some(node) = stack.pop() {
+                if node["name"] == "Token" {
+                    out.push((
+                        node["fields"][0]["type"]["value"]["value"].clone(),
+                        text(&node["span"]),
+                    ));
+                }
+                match &node {
+                    serde_json::Value::Object(map) => stack.extend(map.values().cloned()),
+                    serde_json::Value::Array(items) => stack.extend(items.iter().cloned()),
+                    _ => {}
+                }
+            }
+            out
+        };
+        for tree in trees.as_array().unwrap() {
+            for (value, span_text) in tokens(tree) {
+                assert_eq!(value.as_str().unwrap(), span_text);
+            }
+        }
+        assert!(tokens(&trees[0]).iter().any(|(_, t)| t == "'é😀'"));
+    }
 
     #[test]
     fn format_pretty_prints_each_statement_and_keeps_the_comments_between_them() {
