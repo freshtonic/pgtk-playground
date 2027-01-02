@@ -2,6 +2,7 @@
 
 Type SQL and see what [pgtk](https://github.com/freshtonic/pgtk) says about it before PostgreSQL
 runs it. The page is at <https://freshtonic.github.io/pgtk-playground/>.
+[Announcing pgtk-sql](https://underspecified.dev/posts/announcing-pgtk-sql.html) introduces the parser.
 
 - **Execute** splits the text into statements with pgtk-sql's recovering parse, and analyses each
   statement with pgtk-analyze against the catalog of the database. An error gets a red squiggle,
