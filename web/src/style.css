@@ -5,7 +5,6 @@
   --line: #dcdcdf;
   --panel: #ffffff;
   --accent: #336791;
-  --logo: #9b1030;
   --error: #c62828;
   --warning: #b26a00;
   --info: #2f6db3;
@@ -33,7 +32,6 @@
     --line: #333338;
     --panel: #1e1e21;
     --accent: #7fb0dc;
-    --logo: #f0899b;
     --error: #ef6b6b;
     --warning: #e0a040;
     --info: #79a8e6;
@@ -59,7 +57,6 @@ header { padding: 12px 16px 0; }
 h1 { font-size: 1.3rem; margin: 0; display: flex; align-items: center; gap: 0.6rem; }
 h1 a { color: var(--fg); }
 .logo { display: block; height: 2.6rem; width: auto; }
-.logo .brackets { fill: var(--logo); }
 .tagline { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 12px 16px; }
 @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
@@ -147,7 +144,6 @@ button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent);
 
 /* ----- Present mode: large text and strong contrast for a projector ----- */
 html.present {
-  --logo: #9b1030;
   /* About 22px at 1920 pixels wide, and not less than 18px at 1280. */
   font-size: clamp(18px, 1.15vw, 24px);
   --bg: #ffffff;
